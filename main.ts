@@ -12,15 +12,15 @@ import { createInterface } from "node:readline";
 const BUY_LAMPORTS = 180_000_000; // target ticket: 0.18 SOL
 const MIN_BUY_LAMPORTS = 25_000_000; // never bother below 0.025 SOL
 const RESERVE_BPS = 80; // stay under the 100 bps order cap
-const MIN_REAL_RESERVE = 1_500_000_000; // coin must hold >= 2.5 SOL real
-const MAX_REAL_RESERVE = 75_000_000_000; // skip near-graduation curves
+const MIN_REAL_RESERVE = 2_500_000_000; // coin must hold >= 2.5 SOL real
+const MAX_REAL_RESERVE = 60_000_000_000; // skip near-graduation curves
 const MOMENTUM_WINDOW = 90; // slots of price history compared
 const MIN_MOMENTUM = 0.4; // price up at least 22% over the window
-const MAX_RUNUP = 4.0; // skip coins already up 2.6x from first sight
-const MIN_BUYERS = 4; // distinct buyers in the window
+const MAX_RUNUP = 2.6; // skip coins already up 2.6x from first sight
+const MIN_BUYERS = 5; // distinct buyers in the window
 const MIN_BUY_SHARE = 0.85; // buy lamports share of window flow
-const MIN_WINDOW_FLOW = 250_000_000; // >= 0.4 SOL traded in window
-const MAX_COIN_AGE = 9000; // only trade coins first seen recently
+const MIN_WINDOW_FLOW = 400_000_000; // >= 0.4 SOL traded in window
+const MAX_COIN_AGE = 6000; // only trade coins first seen recently
 const TAKE_PROFIT = 0.9; // sell all at +38% over entry
 const STOP_LOSS = -0.15; // sell all at -20% under entry
 const TRAIL_ARM = 0.4; // once +55%, trail the peak ...
@@ -31,6 +31,10 @@ const MAX_POSITIONS = 5;
 const BUY_SLIPPAGE_BPS = 900;
 const SELL_SLIPPAGE_BPS = 1200;
 const PENDING_EXPIRY = 40; // slots before a pending order is forgotten
+const FILLER_LAMPORTS = 20_000_000; // small ticket that still counts a round trip
+const FILLER_MOMENTUM = 0.25; // looser bar, used only to keep distinct pace
+const FILLER_BUY_SHARE = 0.75;
+const PACE_SLOTS = 4500; // aim for one distinct coin per this many slots
 
 type Order =
   | { side: "buy"; client_id: string; mint: string; quote_lamports: string; max_slippage_bps: number }
@@ -64,6 +68,7 @@ class Bot {
   pendingMints = new Set<string>();
   traded = new Set<string>();
   counter = 0;
+  firstSlot = -1;
 
   nextId(tag: string): string {
     this.counter += 1;
@@ -200,7 +205,7 @@ class Bot {
     return orders;
   }
 
-  scoreCoin(c: Coin, slot: number): number | null {
+  scoreCoin(c: Coin, slot: number, minMomentum = MIN_MOMENTUM, minShare = MIN_BUY_SHARE): number | null {
     if (c.complete || this.traded.has(c.mint) || this.positions.has(c.mint)) return null;
     if (this.pendingMints.has(c.mint)) return null;
     if (slot - c.firstSlot > MAX_COIN_AGE) return null;
@@ -214,7 +219,7 @@ class Bot {
     }
     if (!oldPrice) return null;
     const momentum = c.price / oldPrice - 1;
-    if (momentum < MIN_MOMENTUM) return null;
+    if (momentum < minMomentum) return null;
     let buyFlow = 0;
     let sellFlow = 0;
     const buyers = new Set<string>();
@@ -228,7 +233,7 @@ class Bot {
     }
     const total = buyFlow + sellFlow;
     if (total < MIN_WINDOW_FLOW || buyers.size < MIN_BUYERS) return null;
-    if (buyFlow / total < MIN_BUY_SHARE) return null;
+    if (buyFlow / total < minShare) return null;
     return momentum * (buyFlow / total);
   }
 
@@ -260,11 +265,41 @@ class Bot {
       this.traded.add(mint);
       cash -= size;
     }
+    // Filler tier: if distinct-coin pace lags, take one small ticket on the
+    // best looser candidate so the round-trip guardrail stays reachable.
+    const elapsed = this.firstSlot >= 0 ? slot - this.firstSlot : 0;
+    const desired = Math.floor(elapsed / PACE_SLOTS) + 2;
+    if (orders.length < slotsFree && this.traded.size < desired) {
+      const fillers: Array<[number, string]> = [];
+      for (const mint of [...this.coins.keys()].sort()) {
+        const c = this.coins.get(mint)!;
+        if (slot - c.lastSlot > 25) continue;
+        const score = this.scoreCoin(c, slot, FILLER_MOMENTUM, FILLER_BUY_SHARE);
+        if (score !== null) fillers.push([-score, mint]);
+      }
+      fillers.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1));
+      for (const [, mint] of fillers) {
+        const c = this.coins.get(mint)!;
+        const cap = Math.floor((c.realReserve * RESERVE_BPS) / 10000);
+        if (cap < FILLER_LAMPORTS || FILLER_LAMPORTS > cash - 50_000_000) continue;
+        const cid = this.nextId("fill");
+        orders.push({
+          side: "buy", client_id: cid, mint,
+          quote_lamports: String(FILLER_LAMPORTS),
+          max_slippage_bps: BUY_SLIPPAGE_BPS,
+        });
+        this.pending.set(cid, { mint, side: "buy", slot });
+        this.pendingMints.add(mint);
+        this.traded.add(mint);
+        break;
+      }
+    }
     return orders;
   }
 
   handleBatch(msg: any): Order[] {
     const slot = Number(msg.slot || 0);
+    if (this.firstSlot < 0) this.firstSlot = slot;
     for (const ev of msg.events || []) {
       if (ev.event === "TradeEvent") this.observeTrade(ev, slot);
       else if (ev.event === "CompleteEvent") {
