@@ -9,9 +9,9 @@
 import { createInterface } from "node:readline";
 
 // --- strategy constants ---------------------------------------------------
-const BUY_LAMPORTS = 180_000_000; // target ticket: 0.18 SOL
+const BUY_LAMPORTS = 300_000_000; // target ticket: 0.18 SOL
 const MIN_BUY_LAMPORTS = 25_000_000; // never bother below 0.025 SOL
-const RESERVE_BPS = 80; // stay under the 100 bps order cap
+const RESERVE_BPS = 95; // stay under the 100 bps order cap
 const MIN_REAL_RESERVE = 2_500_000_000; // coin must hold >= 2.5 SOL real
 const MAX_REAL_RESERVE = 60_000_000_000; // skip near-graduation curves
 const MOMENTUM_WINDOW = 90; // slots of price history compared
@@ -31,9 +31,9 @@ const MAX_POSITIONS = 5;
 const BUY_SLIPPAGE_BPS = 900;
 const SELL_SLIPPAGE_BPS = 1200;
 const PENDING_EXPIRY = 40; // slots before a pending order is forgotten
-const FILLER_LAMPORTS = 20_000_000; // small ticket that still counts a round trip
-const FILLER_MOMENTUM = 0.25; // looser bar, used only to keep distinct pace
-const FILLER_BUY_SHARE = 0.75;
+const FILLER_LAMPORTS = 15_000_000; // small ticket that still counts a round trip
+const FILLER_MOMENTUM = 0.35; // looser bar, used only to keep distinct pace
+const FILLER_BUY_SHARE = 0.8;
 const PACE_SLOTS = 4500; // aim for one distinct coin per this many slots
 
 type Order =
