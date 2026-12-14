@@ -15,17 +15,17 @@ const RESERVE_BPS = 80; // stay under the 100 bps order cap
 const MIN_REAL_RESERVE = 2_500_000_000; // coin must hold >= 2.5 SOL real
 const MAX_REAL_RESERVE = 60_000_000_000; // skip near-graduation curves
 const MOMENTUM_WINDOW = 90; // slots of price history compared
-const MIN_MOMENTUM = 0.22; // price up at least 22% over the window
+const MIN_MOMENTUM = 0.45; // price up at least 22% over the window
 const MAX_RUNUP = 2.6; // skip coins already up 2.6x from first sight
-const MIN_BUYERS = 4; // distinct buyers in the window
-const MIN_BUY_SHARE = 0.72; // buy lamports share of window flow
+const MIN_BUYERS = 6; // distinct buyers in the window
+const MIN_BUY_SHARE = 0.8; // buy lamports share of window flow
 const MIN_WINDOW_FLOW = 400_000_000; // >= 0.4 SOL traded in window
 const MAX_COIN_AGE = 6000; // only trade coins first seen recently
-const TAKE_PROFIT = 0.38; // sell all at +38% over entry
-const STOP_LOSS = -0.2; // sell all at -20% under entry
-const TRAIL_ARM = 0.55; // once +55%, trail the peak ...
-const TRAIL_GAP = 0.22; // ... and exit 22% below that peak
-const MAX_HOLD_SLOTS = 1800; // time stop (~12 minutes of slots)
+const TAKE_PROFIT = 0.9; // sell all at +38% over entry
+const STOP_LOSS = -0.15; // sell all at -20% under entry
+const TRAIL_ARM = 0.4; // once +55%, trail the peak ...
+const TRAIL_GAP = 0.18; // ... and exit 22% below that peak
+const MAX_HOLD_SLOTS = 900; // time stop (~12 minutes of slots)
 const STALE_SLOTS = 700; // exit if the coin stops trading
 const MAX_POSITIONS = 5;
 const BUY_SLIPPAGE_BPS = 900;
