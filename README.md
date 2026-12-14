@@ -11,7 +11,7 @@ exits on take-profit, stop-loss, a trailing stop, or a time stop.
 ## Run it
 
 ```sh
-python3 main.py
+node main.ts
 ```
 
 ---
