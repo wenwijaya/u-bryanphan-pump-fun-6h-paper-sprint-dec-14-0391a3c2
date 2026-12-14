@@ -34,7 +34,7 @@ const PENDING_EXPIRY = 40; // slots before a pending order is forgotten
 const FILLER_LAMPORTS = 15_000_000; // small ticket that still counts a round trip
 const FILLER_MOMENTUM = 0.35; // looser bar, used only to keep distinct pace
 const FILLER_BUY_SHARE = 0.8;
-const PACE_SLOTS = 4500; // aim for one distinct coin per this many slots
+const PACE_SLOTS = 3000; // aim for one distinct coin per this many slots
 
 type Order =
   | { side: "buy"; client_id: string; mint: string; quote_lamports: string; max_slippage_bps: number }
