@@ -12,11 +12,11 @@ import { createInterface } from "node:readline";
 const BUY_LAMPORTS = 180_000_000; // target ticket: 0.18 SOL
 const MIN_BUY_LAMPORTS = 25_000_000; // never bother below 0.025 SOL
 const RESERVE_BPS = 80; // stay under the 100 bps order cap
-const MIN_REAL_RESERVE = 2_500_000_000; // coin must hold >= 2.5 SOL real
-const MAX_REAL_RESERVE = 60_000_000_000; // skip near-graduation curves
+const MIN_REAL_RESERVE = 1_500_000_000; // coin must hold >= 2.5 SOL real
+const MAX_REAL_RESERVE = 75_000_000_000; // skip near-graduation curves
 const MOMENTUM_WINDOW = 90; // slots of price history compared
 const MIN_MOMENTUM = 0.4; // price up at least 22% over the window
-const MAX_RUNUP = 2.6; // skip coins already up 2.6x from first sight
+const MAX_RUNUP = 4.0; // skip coins already up 2.6x from first sight
 const MIN_BUYERS = 4; // distinct buyers in the window
 const MIN_BUY_SHARE = 0.85; // buy lamports share of window flow
 const MIN_WINDOW_FLOW = 250_000_000; // >= 0.4 SOL traded in window
