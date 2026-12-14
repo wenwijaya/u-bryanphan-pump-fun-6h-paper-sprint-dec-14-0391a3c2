@@ -15,11 +15,11 @@ const RESERVE_BPS = 80; // stay under the 100 bps order cap
 const MIN_REAL_RESERVE = 2_500_000_000; // coin must hold >= 2.5 SOL real
 const MAX_REAL_RESERVE = 60_000_000_000; // skip near-graduation curves
 const MOMENTUM_WINDOW = 90; // slots of price history compared
-const MIN_MOMENTUM = 0.4; // price up at least 22% over the window
+const MIN_MOMENTUM = 0.35; // price up at least 22% over the window
 const MAX_RUNUP = 2.6; // skip coins already up 2.6x from first sight
-const MIN_BUYERS = 5; // distinct buyers in the window
-const MIN_BUY_SHARE = 0.85; // buy lamports share of window flow
-const MIN_WINDOW_FLOW = 400_000_000; // >= 0.4 SOL traded in window
+const MIN_BUYERS = 4; // distinct buyers in the window
+const MIN_BUY_SHARE = 0.83; // buy lamports share of window flow
+const MIN_WINDOW_FLOW = 250_000_000; // >= 0.4 SOL traded in window
 const MAX_COIN_AGE = 6000; // only trade coins first seen recently
 const TAKE_PROFIT = 0.9; // sell all at +38% over entry
 const STOP_LOSS = -0.15; // sell all at -20% under entry
